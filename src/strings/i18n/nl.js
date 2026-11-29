@@ -84,6 +84,7 @@ export default {
   weak_lqi: "Zwak signaal onder (LQI)",
   low_battery: "Batterij bijna leeg vanaf (%)",
   max_devices: "Getoonde apparaten (0: alle)",
+  columns: "Tegelkolommen",
   refresh_interval: "Vernieuwingsinterval (s)",
   show_status: "Statuslabels",
   illustration: "Illustratie",

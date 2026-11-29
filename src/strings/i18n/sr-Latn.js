@@ -88,6 +88,7 @@ export default {
   weak_lqi: "Slab signal ispod (LQI)",
   low_battery: "Slaba baterija od (%)",
   max_devices: "Prikazani uređaji (0: svi)",
+  columns: "Kolone pločica",
   refresh_interval: "Interval osvežavanja (s)",
   show_status: "Oznake stanja",
   illustration: "Ilustracija",

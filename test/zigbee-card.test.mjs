@@ -89,6 +89,14 @@ test("signal bars from the LQI", () => {
   assert.deepEqual([b(230), b(156), b(94), b(61), b(null), b(200, false)], [4, 3, 2, 1, 0, 0]);
 });
 
+test("the columns option sets the tile columns, 2 by default, between 1 and 6 (#20)", async () => {
+  assert.match((await card(zb.ZigbeeCard))._render(), /<div class="grid" style="--zb-cols: 2">/);
+  assert.match((await card(zb.ZigbeeCard, { columns: 4 }))._render(), /<div class="grid wide" style="--zb-cols: 4">/);
+  assert.match((await card(zb.ZigbeeCard, { columns: 1 }))._render(), /<div class="grid" style="--zb-cols: 1">/);
+  assert.match((await card(zb.ZigbeeCard, { columns: 40 }))._render(), /style="--zb-cols: 6"/);
+  assert.match((await card(zb.ZigbeeCard, { columns: 0 }))._render(), /style="--zb-cols: 1"/);
+});
+
 test("the full card: banner stats, status chips, filter tabs, one tile per device up to max_devices", async () => {
   const html = (await card(zb.ZigbeeCard))._render();
   assert.match(html, /class="name">Zigbee network</);

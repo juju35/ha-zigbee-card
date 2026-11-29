@@ -88,6 +88,7 @@ export default {
   weak_lqi: "Semnal slab sub (LQI)",
   low_battery: "Baterie descărcată de la (%)",
   max_devices: "Dispozitive afișate (0: toate)",
+  columns: "Coloane de dale",
   refresh_interval: "Interval de reîmprospătare (s)",
   show_status: "Etichete de stare",
   illustration: "Ilustrație",

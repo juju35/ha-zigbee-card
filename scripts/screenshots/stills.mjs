@@ -21,6 +21,8 @@ export const SHOTS = [
   ...pair("card-night", { tag: "zigbee-card", config: { illustration_theme: "night", default_tab: "map" } }),
   // Without the illustration: the classic header.
   ...pair("card-classic", { tag: "zigbee-card", config: { illustration: false, max_devices: 6 } }),
+  // A wide card with the tiles on 4 columns (the columns option).
+  ...pair("card-columns", { tag: "zigbee-card", width: 880, config: { columns: 4, max_devices: 12 } }),
   // The mini card: chips, healthy network, health bar, and unfolded by its zoom button.
   ...pair("mini-card", { tag: "zigbee-mini-card", config: {}, width: MINI }),
   ...pair("mini-card-healthy", { tag: "zigbee-mini-card", config: {}, width: MINI, hass: { healthy: true } }),

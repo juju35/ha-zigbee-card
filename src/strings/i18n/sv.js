@@ -84,6 +84,7 @@ export default {
   weak_lqi: "Svag signal under (LQI)",
   low_battery: "Lågt batteri vid (%)",
   max_devices: "Visade enheter (0: alla)",
+  columns: "Rutkolumner",
   refresh_interval: "Uppdateringsintervall (s)",
   show_status: "Statusetiketter",
   illustration: "Illustration",

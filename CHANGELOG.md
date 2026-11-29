@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 - 2026-11-29
+
+### Features
+- A `columns` option (`1` to `6`, `2` by default, also in the visual editors): the number of device tile columns in the Devices tab, for a wide card with many devices; above 2, a narrower card shows fewer so a tile keeps about 150 px (#20).
+
 ## 1.2.5 - 2026-11-27
 
 ### Fixes

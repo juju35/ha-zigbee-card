@@ -4,11 +4,11 @@
 import { t } from "./helpers.js";
 import { DEFAULTS } from "./zha-data.js";
 import { INTEGRATIONS, sourceOf } from "./zigbee2mqtt-data.js";
-import { FILTERS, TABS } from "./full-card.js";
+import { DEFAULT_COLUMNS, FILTERS, MAX_COLUMNS, TABS } from "./full-card.js";
 
 // Options on by default (left out of the YAML while on), and the defaults left out of the YAML.
 export const ON_BY_DEFAULT = ["show_status", "illustration", "zoom"];
-export const VALUE_DEFAULTS = { integration: "auto", base_topic: "zigbee2mqtt", default_tab: "devices", default_filter: "all", illustration_theme: "auto", mini_layout: "chips", ...DEFAULTS };
+export const VALUE_DEFAULTS = { integration: "auto", base_topic: "zigbee2mqtt", default_tab: "devices", default_filter: "all", illustration_theme: "auto", mini_layout: "chips", columns: DEFAULT_COLUMNS, ...DEFAULTS };
 export const LANGUAGES = [
   ["en", "English"], ["fr", "Français"], ["de", "Deutsch"], ["es", "Español"], ["sr", "Српски"], ["sr-Latn", "Srpski (latinica)"],
   ["it", "Italiano"], ["nl", "Nederlands"], ["pt", "Português (Portugal)"], ["pl", "Polski"], ["ro", "Română"], ["da", "Dansk"],
@@ -68,6 +68,7 @@ export class ZigbeeCardEditor extends HTMLElement {
           { name: "weak_lqi", selector: { number: { min: 1, max: 254, step: 1, mode: "box" } } },
           { name: "low_battery", selector: { number: { min: 1, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } },
           { name: "max_devices", selector: { number: { min: 0, max: 500, step: 1, mode: "box" } } },
+          { name: "columns", selector: { number: { min: 1, max: MAX_COLUMNS, step: 1, mode: "box" } } },
           ...(sourceOf(this._hass, this._config) === "zigbee2mqtt"
             ? []
             : [{ name: "refresh_interval", selector: { number: { min: 10, max: 3600, step: 5, mode: "box", unit_of_measurement: "s" } } }]),

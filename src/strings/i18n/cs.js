@@ -92,6 +92,7 @@ export default {
   weak_lqi: "Slabý signál pod (LQI)",
   low_battery: "Slabá baterie od (%)",
   max_devices: "Zobrazená zařízení (0: vše)",
+  columns: "Sloupce dlaždic",
   refresh_interval: "Interval obnovení (s)",
   show_status: "Štítky stavu",
   illustration: "Ilustrace",

@@ -88,6 +88,7 @@ export default {
   weak_lqi: "Vājš signāls zem (LQI)",
   low_battery: "Vāja baterija pie (%)",
   max_devices: "Rādītās ierīces (0: visas)",
+  columns: "Flīžu kolonnas",
   refresh_interval: "Atsvaidzes intervāls (s)",
   show_status: "Statusa birkas",
   illustration: "Ilustrācija",

@@ -119,8 +119,10 @@ export const STYLE = `
                    overflow: hidden; text-overflow: ellipsis; }
 
   /* ── Device tiles: neutral when healthy, the issue colour on the icon and the state line ── */
-  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px 12px 12px; }
-  @container (max-width: 300px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .grid { display: grid; grid-template-columns: repeat(var(--zb-cols, 2), minmax(0, 1fr)); gap: 8px; padding: 10px 12px 12px; }
+  /* More than 2 columns (the columns option): at most that many, fewer on a narrower card so a tile keeps 150 px. */
+  .grid.wide { grid-template-columns: repeat(auto-fill, minmax(max(150px, calc((100% - (var(--zb-cols) - 1) * 8px) / var(--zb-cols))), 1fr)); }
+  @container (max-width: 300px) { .grid, .grid.wide { grid-template-columns: minmax(0, 1fr); } }
   .tile { all: unset; position: relative; box-sizing: border-box; cursor: pointer; min-width: 0; min-height: 56px;
           display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 8px; border-radius: 10px;
           --t: var(--zb-idle); background: var(--secondary-background-color, #f1f1f1); transition: background .2s; }

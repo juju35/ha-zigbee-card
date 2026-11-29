@@ -84,6 +84,7 @@ export default {
   weak_lqi: "Weak signal below (LQI)",
   low_battery: "Low battery at (%)",
   max_devices: "Devices shown (0: all)",
+  columns: "Tile columns",
   refresh_interval: "Refresh interval (s)",
   show_status: "Status chips",
   illustration: "Illustration",

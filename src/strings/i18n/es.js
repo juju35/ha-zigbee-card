@@ -84,6 +84,7 @@ export default {
   weak_lqi: "Señal débil por debajo de (LQI)",
   low_battery: "Batería baja a partir de (%)",
   max_devices: "Dispositivos mostrados (0: todos)",
+  columns: "Columnas de mosaicos",
   refresh_interval: "Intervalo de actualización (s)",
   show_status: "Indicadores de estado",
   illustration: "Ilustración",
