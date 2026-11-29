@@ -92,6 +92,7 @@ export default {
   weak_lqi: "Слабкий сигнал нижче (LQI)",
   low_battery: "Низький заряд від (%)",
   max_devices: "Показано пристроїв (0: усі)",
+  columns: "Стовпці плиток",
   refresh_interval: "Інтервал оновлення (s)",
   show_status: "Мітки стану",
   illustration: "Ілюстрація",

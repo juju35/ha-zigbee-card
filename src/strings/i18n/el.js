@@ -84,6 +84,7 @@ export default {
   weak_lqi: "Αδύναμο σήμα κάτω από (LQI)",
   low_battery: "Χαμηλή μπαταρία στο (%)",
   max_devices: "Εμφανιζόμενες συσκευές (0: όλες)",
+  columns: "Στήλες πλακιδίων",
   refresh_interval: "Διάστημα ανανέωσης (s)",
   show_status: "Ετικέτες κατάστασης",
   illustration: "Εικονογράφηση",

@@ -151,6 +151,7 @@ zoom: true
 | `weak_lqi` | both | `80` | A device whose LQI is below this has a weak signal |
 | `low_battery` | both | `20` | A device whose battery is at or below this percentage has a low battery |
 | `max_devices` | both | `12` | Tiles shown before the « Show all » row; `0` shows every device |
+| `columns` | both | `2` | Columns of device tiles in the Devices tab, `1` to `6`; above 2, a narrower card shows fewer so a tile keeps about 150 px (one column below 300 px) |
 | `refresh_interval` | both | `60` | ZHA only: seconds between two reads of the network (10 at least); Zigbee2MQTT updates live |
 | `show_status` | both | `true` | The status chips under the tabs |
 | `illustration` | both | `true` | The animated banner as header (full and mini card); `false` for a classic header with a round icon |

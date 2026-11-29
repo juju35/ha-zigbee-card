@@ -11,6 +11,9 @@ import { STYLE } from "./styles.js";
 
 export const TABS = ["devices", "map"];
 export const FILTERS = ["all", "routers", "end_devices", "attention"];
+// Columns of device tiles (the columns option): 2 by default, up to 6 on a wide card.
+export const DEFAULT_COLUMNS = 2;
+export const MAX_COLUMNS = 6;
 export const FILTER_OF = { all: () => true, routers: (n) => n.role === "router", end_devices: (n) => n.role === "end", attention: (n) => !!n.issue };
 
 
@@ -419,6 +422,7 @@ export class ZigbeeCard extends HTMLElement {
     ).join("")}</div>`;
     const list = net.devices.filter(FILTER_OF[filter]);
     const max = Math.max(0, Math.round(num(this._config.max_devices) ?? DEFAULTS.max_devices));
+    const cols = Math.min(MAX_COLUMNS, Math.max(1, Math.round(num(this._config.columns) ?? DEFAULT_COLUMNS)));
     const cut = max > 0 && list.length > max && !this._showAll;
     const shown = cut ? list.slice(0, max) : list;
     const empty = this._t(filter === "attention" ? "nothing_attention" : "nothing_filter");
@@ -430,7 +434,7 @@ export class ZigbeeCard extends HTMLElement {
         : "";
     return `${this._statusRow(e?.at ? this._t("updated", { when: this._ago(e.at) }) : "", chips)}
       ${tabs}
-      <div class="grid">${shown.length ? shown.map((n) => this._tile(n)).join("") : `<div class="empty">${esc(empty)}</div>`}</div>
+      <div class="grid${cols > 2 ? " wide" : ""}" style="--zb-cols: ${cols}">${shown.length ? shown.map((n) => this._tile(n)).join("") : `<div class="empty">${esc(empty)}</div>`}</div>
       ${more}`;
   }
 

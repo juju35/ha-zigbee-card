@@ -84,6 +84,7 @@ export default {
   weak_lqi: "Слаб сигнал под (LQI)",
   low_battery: "Слаба батерия от (%)",
   max_devices: "Показани устройства (0: всички)",
+  columns: "Колони с плочки",
   refresh_interval: "Интервал на опресняване (s)",
   show_status: "Етикети за състояние",
   illustration: "Илюстрация",

@@ -84,6 +84,7 @@ export default {
   weak_lqi: "Gyenge jel ez alatt (LQI)",
   low_battery: "Gyenge elem ennél (%)",
   max_devices: "Megjelenített eszközök (0: mind)",
+  columns: "Csempeoszlopok",
   refresh_interval: "Frissítési időköz (s)",
   show_status: "Állapotcímkék",
   illustration: "Illusztráció",

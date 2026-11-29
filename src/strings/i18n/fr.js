@@ -84,6 +84,7 @@ export default {
   weak_lqi: "Signal faible sous (LQI)",
   low_battery: "Batterie faible à (%)",
   max_devices: "Appareils affichés (0 : tous)",
+  columns: "Colonnes de tuiles",
   refresh_interval: "Intervalle de rafraîchissement (s)",
   show_status: "Pastilles d'état",
   illustration: "Illustration",

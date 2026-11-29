@@ -92,6 +92,7 @@ export default {
   weak_lqi: "Šibek signal pod (LQI)",
   low_battery: "Šibka baterija pri (%)",
   max_devices: "Prikazane naprave (0: vse)",
+  columns: "Stolpci ploščic",
   refresh_interval: "Interval osveževanja (s)",
   show_status: "Oznake stanja",
   illustration: "Ilustracija",

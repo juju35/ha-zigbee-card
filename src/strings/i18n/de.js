@@ -84,6 +84,7 @@ export default {
   weak_lqi: "Schwaches Signal unter (LQI)",
   low_battery: "Batterie schwach ab (%)",
   max_devices: "Angezeigte Geräte (0: alle)",
+  columns: "Kachelspalten",
   refresh_interval: "Aktualisierungsintervall (s)",
   show_status: "Status-Chips",
   illustration: "Illustration",
