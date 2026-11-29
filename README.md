@@ -237,6 +237,12 @@ Classic header (`illustration: false`, here with `max_devices: 6`):
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-zigbee-card/main/screenshots/card-classic.png" alt="classic header" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-zigbee-card/main/screenshots/card-classic-dark.png" alt="classic header, dark theme" width="400"> |
 
+Tiles on 4 columns on a wide card (`columns: 4`):
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-zigbee-card/main/screenshots/card-columns.png" alt="tiles on 4 columns" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-zigbee-card/main/screenshots/card-columns-dark.png" alt="tiles on 4 columns, dark theme" width="400"> |
+
 ### Zigbee Mini Card
 
 | Light | Dark |
