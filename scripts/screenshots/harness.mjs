@@ -66,7 +66,10 @@ export const pair = (file, extra = {}) => [
   { file: `${file}-dark`, theme: "dark", ...extra },
 ];
 
-export const launch = () => chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+// --disable-partial-raster: a repaint redraws whole tiles. With partial raster, only the changed area of a tile is
+// redrawn over its previous content, so anti-aliased edges depended on the frames drawn before (CI timing).
+export const launch = () =>
+  chromium.launch({ args: ["--disable-partial-raster"], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 
 // A page ready to host a card, its clock fixed at the mock's NOW (the timers keep running).
 export const openPage = async (browser, { theme, width, label = "" }) => {
@@ -152,16 +155,16 @@ export const cardClip = async (page, width, { banner = false } = {}) => {
 export const PERIOD = 6000;
 
 // Pauses every CSS animation of the page at `frac` of the period (every animation of the cards lasts a divisor of
-// it, so a recording stepped this way loops seamlessly at its real speed). The cards' shadow trees are walked by hand.
+// it, so a recording stepped this way loops seamlessly at its real speed). The cards' shadow trees are walked by hand,
+// the animations collected per document / shadow root: Element.getAnimations() leaves out those of ::before / ::after,
+// which then kept running during the capture; a root's getAnimations() includes them.
 export const freeze = (page, frac) =>
   page.evaluate(
     ({ f, period }) => {
-      const anims = [];
+      const anims = new Set();
       const walk = (root) => {
-        for (const el of root.querySelectorAll("*")) {
-          anims.push(...el.getAnimations());
-          if (el.shadowRoot) walk(el.shadowRoot);
-        }
+        for (const a of root.getAnimations()) anims.add(a);
+        for (const el of root.querySelectorAll("*")) if (el.shadowRoot) walk(el.shadowRoot);
       };
       walk(document);
       for (const a of anims) {
