@@ -23,6 +23,19 @@ export const FILTER_OF = { all: () => true, routers: (n) => n.role === "router",
 // fit alone). When the label is still cut there, or the text block leaves the banner or runs over its ground strip,
 // the pill keeps its dot alone, on the title row (its label stays in title and aria-label). A card of 200 px or less
 // shows the dot alone anyway (CSS), beside the title.
+// A text's whole width (px, fractional), cut or not: its text measured by a range, which neither the ellipsis nor the
+// box clips — scrollWidth and clientWidth are whole pixels, so a text cut by less than one went unseen.
+export const textWidth = (el) => {
+  let w = 0;
+  try {
+    const range = el.ownerDocument.createRange();
+    range.selectNodeContents(el);
+    w = range.getBoundingClientRect().width;
+  } catch {
+    // No range (an old engine): the box's measures below.
+  }
+  return Math.max(w, el.scrollWidth > el.clientWidth ? el.scrollWidth : el.getBoundingClientRect().width);
+};
 export const placePill = (head, row, ground) => {
   if (!head) return;
   head.removeAttribute("data-wrap");
@@ -33,14 +46,14 @@ export const placePill = (head, row, ground) => {
   const name = row.querySelector(":scope > .name, :scope > .title");
   const zoom = row.querySelector(":scope > .zoom");
   const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-  const title = name ? (name.scrollWidth > name.clientWidth ? name.scrollWidth : name.getBoundingClientRect().width) + gap : 0;
+  const title = name ? textWidth(name) + gap : 0;
   const room = row.getBoundingClientRect().width - (zoom ? zoom.getBoundingClientRect().width + gap : 0);
-  if (title + pill.getBoundingClientRect().width <= room + 0.5) return;
+  if (title + pill.getBoundingClientRect().width <= room + 0.05) return;
   head.setAttribute("data-wrap", "");
   const box = (row.closest(".titles") || row).getBoundingClientRect();
   const frame = (ground ? ground.closest(".banner") : head).getBoundingClientRect();
   const out = ground && (box.bottom > ground.getBoundingClientRect().top + 0.5 || box.top < frame.top - 0.5);
-  if (text.scrollWidth > text.clientWidth + 0.5 || out) {
+  if (textWidth(text) > text.getBoundingClientRect().width + 0.05 || out) {
     head.removeAttribute("data-wrap");
     head.setAttribute("data-dot", "");
   }
@@ -133,7 +146,8 @@ export class ZigbeeCard extends HTMLElement {
     // A new width (or the web font loaded): the status pill is fitted again, in the next frame.
     if (typeof ResizeObserver === "function") {
       this._resize ??= new ResizeObserver((entries) => {
-        const w = Math.round(entries.at(-1).contentRect.width);
+        // The exact width: a CSS breakpoint crossed by a fraction of a pixel changes the header too.
+        const w = entries.at(-1).contentRect.width;
         if (w === this._fitWidth) return;
         this._fitWidth = w;
         cancelAnimationFrame(this._fitFrame);
