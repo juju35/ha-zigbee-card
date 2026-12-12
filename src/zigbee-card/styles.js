@@ -221,11 +221,14 @@ export const STYLE = `
   .nbrs li { display: flex; gap: 8px; justify-content: space-between; min-width: 0; }
   .nbrs li span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .nbrs li span:last-child { flex: none; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
-  /* No filled button: an outlined link to the device's page. */
-  .link { all: unset; align-self: flex-start; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
-          border-radius: 18px; font-size: 13px; font-weight: 500; color: var(--primary-color, #03a9f4);
-          box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-color, #03a9f4) 45%, transparent); }
-  .link:hover { background: color-mix(in srgb, var(--primary-color, #03a9f4) 10%, transparent); }
+  /* No filled button (ha-* charter): the device page link is the popup's main action, outlined in the accent on a
+     see-through face, its icon in the accent; the padding is 1 px less than before the outline, so it keeps its size. */
+  .link { all: unset; align-self: flex-start; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+          border-radius: 18px; box-sizing: border-box; font-size: 13px; font-weight: 500; background: transparent;
+          border: 1px solid color-mix(in srgb, var(--zb-accent) 60%, transparent);
+          color: color-mix(in srgb, var(--zb-accent) 40%, var(--primary-text-color, #212121)); }
+  .link ha-icon { color: var(--zb-accent); }
+  .link:hover { background: color-mix(in srgb, var(--zb-accent) 8%, transparent); border-color: color-mix(in srgb, var(--zb-accent) 40%, transparent); }
   .link ha-icon { --mdc-icon-size: 16px; }
 
   /* ── Animations (each one a divisor of 6 s) ── */

@@ -702,3 +702,25 @@ test("zigbee2mqtt: HA devices from the registry list by identifier, live name an
   assert.equal(front.user_given_name, "Main door");
   assert.equal(front.area_id, "office");
 });
+
+test("charter: no filled button — the popup's device page link is outlined in the accent on a see-through face", async () => {
+  const el = await card(zb.ZigbeeCard);
+  el._update = () => {};
+  el._click({ composedPath: () => [{ dataset: { device: byName(net(), "Front door").ieee } }], detail: 1 });
+  const html = el._render();
+  assert.match(html, /<button class="link" data-action="device">/);
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  // Every rule that styles a button (outside of hover) leaves its face see-through.
+  for (const [, sel, body] of css.matchAll(/([^{}]*\.(?:link|btn)\b[^{}]*)\{([^}]*)\}/g)) {
+    if (/:hover/.test(sel)) continue;
+    const bg = body.match(/background(?:-color)?:\s*([^;]+)/);
+    if (bg) assert.equal(bg[1].trim(), "transparent", `${sel.trim()} is filled: ${bg[1]}`);
+  }
+  const link = css.match(/\.link \{([^}]*)\}/)[1];
+  assert.match(link, /border: 1px solid color-mix\(in srgb, var\(--zb-accent\) 60%, transparent\)/);
+  assert.match(link, /border-radius: 18px/);
+  assert.match(link, /font-size: 13px; font-weight: 500/);
+  assert.match(css, /\.tile \{[^}]*border-radius: 10px/);
+  // The popup sits at the top of the card.
+  assert.match(css, /\.backdrop \{[^}]*align-items: flex-start/);
+});
