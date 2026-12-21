@@ -724,3 +724,35 @@ test("charter: no filled button — the popup's device page link is outlined in 
   // The popup sits at the top of the card.
   assert.match(css, /\.backdrop \{[^}]*align-items: flex-start/);
 });
+
+test("offline_grace_hours: a device offline for less than that is amber and no issue, red past it; the coordinator never waits", async () => {
+  const at = (config, devices = mockNetwork().devices, hass = mockHass()) => zb.buildNetwork(devices, hass, config, NOW);
+  // Last seen 3 h 12 ago.
+  assert.equal(byName(at({}), "Garage door").level, "alert");
+  assert.equal(byName(at({ offline_grace_hours: 3 }), "Garage door").level, "alert");
+  const n = at({ offline_grace_hours: 4 });
+  assert.equal(byName(n, "Garage door").level, "warn");
+  assert.equal(byName(n, "Garage door").link, "weak");
+  assert.deepEqual([n.online, n.offline, n.recent, n.attention], [41, 0, 1, 2]);
+  // Without a last seen time, when its main entity turned unavailable tells; without either, it is offline.
+  const blind = mockNetwork().devices.map((d) => ({ ...d, last_seen: null }));
+  const id = byName(n, "Garage door").mainId;
+  const hass = mockHass();
+  hass.states[id] = { ...hass.states[id], state: "unavailable", last_changed: new Date(NOW - 3600000).toISOString() };
+  assert.equal(byName(at({ offline_grace_hours: 4 }, blind, hass), "Garage door").level, "warn");
+  hass.states[id] = { ...hass.states[id], last_changed: undefined };
+  assert.equal(byName(at({ offline_grace_hours: 4 }, blind, hass), "Garage door").level, "alert");
+  const down = mockNetwork().devices.map((d) => (d.device_type === "Coordinator" ? { ...d, available: false } : d));
+  assert.equal(at({ offline_grace_hours: 9999 }, down).coordinator.level, "alert");
+  // The cards: the amber chip in place of the red one, the device left out of Attention and of the map's list.
+  const el = await card(zb.ZigbeeCard, { offline_grace_hours: 4, default_filter: "attention" });
+  const html = el._render();
+  assert.match(html, /class="chip warn" title="Recently offline: 1"/);
+  assert.doesNotMatch(html, /1 offline/);
+  assert.doesNotMatch(html, /Garage door/);
+  const mini = (await card(zb.ZigbeeMiniCard, { offline_grace_hours: 4 }))._render();
+  assert.match(mini, /class="r warn pill">.*Recently offline: 1/s);
+  const bar = (await card(zb.ZigbeeMiniCard, { offline_grace_hours: 4, mini_layout: "bar" }))._render();
+  assert.match(bar, /39 healthy, 3 attention/);
+  assert.match(bar, /Recently offline: 1/);
+});

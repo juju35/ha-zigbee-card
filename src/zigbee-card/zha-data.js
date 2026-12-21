@@ -6,7 +6,7 @@ import { num } from "./helpers.js";
 // ZHADeviceType of the frontend (zha.ts): the logical type of the node descriptor, "GreenPower" or "unknown".
 export const ROLES = { Coordinator: "coordinator", Router: "router", EndDevice: "end", GreenPower: "end" };
 export const MAINS = "Mains";
-export const DEFAULTS = { weak_lqi: 80, low_battery: 20, max_devices: 12, refresh_interval: 60, networkmap_interval: 3600 };
+export const DEFAULTS = { weak_lqi: 80, low_battery: 20, offline_grace_hours: 0, max_devices: 12, refresh_interval: 60, networkmap_interval: 3600 };
 
 export const roleOf = (d) => ROLES[d.device_type] || (d.power_source === MAINS ? "router" : "end");
 
@@ -127,8 +127,12 @@ export const seenAt = (v) => {
 
 export const LEVEL_RANK = { alert: 0, warn: 1, ok: 2 };
 
-// One device of the card: what it is, how it is doing, and its issue (offline, low battery, weak signal).
-export const nodeOf = (d, hass, config) => {
+export const HOUR_MS = 3600000;
+
+// One device of the card: what it is, how it is doing, and its issue (offline, low battery, weak signal). `grace`: a
+// device offline whose last sign of life (its last seen time, else when its main entity turned unavailable) is less
+// than `offline_grace_hours` old; amber, not counted as an issue. Never the coordinator.
+export const nodeOf = (d, hass, config, now = Date.now()) => {
   const role = roleOf(d);
   const ent = deviceEntities(hass, d);
   const { battery, batteryLow, batteryId, main } = ent;
@@ -140,12 +144,17 @@ export const nodeOf = (d, hass, config) => {
   if (!available) issue = "offline";
   else if (role !== "coordinator" && ((battery !== null && battery <= low) || (battery === null && batteryLow))) issue = "battery";
   else if (role !== "coordinator" && lqi !== null && lqi < weak) issue = "weak";
+  const lastSeen = seenAt(d.last_seen);
+  const since = lastSeen ?? (main?.state === "unavailable" ? seenAt(main.last_changed) : null);
+  const graceMs = (num(config.offline_grace_hours) ?? DEFAULTS.offline_grace_hours) * HOUR_MS;
+  const grace = !available && role !== "coordinator" && since !== null && now - since < graceMs;
   return {
     ieee: String(d.ieee),
     nwk: d.nwk,
     name: d.user_given_name || d.name || String(d.ieee),
     role,
     available,
+    grace,
     lqi,
     rssi: num(d.rssi),
     battery,
@@ -159,10 +168,10 @@ export const nodeOf = (d, hass, config) => {
     model: d.model || "",
     manufacturer: d.manufacturer || "",
     power: d.power_source || "",
-    lastSeen: seenAt(d.last_seen),
+    lastSeen,
     neighbors: Array.isArray(d.neighbors) ? d.neighbors : [],
     issue,
-    level: issue === "offline" ? "alert" : issue ? "warn" : "ok",
+    level: issue === "offline" && !grace ? "alert" : issue ? "warn" : "ok",
   };
 };
 
@@ -196,18 +205,18 @@ export const linkUp = (nodes, weak) => {
     else pick = list.find((c) => c.p.role === "coordinator" && (c.lqi ?? 0) >= weak) || best(list);
     n.parent = pick?.p.ieee ?? coord?.ieee ?? null;
     n.linkLqi = pick ? (pick.lqi ?? n.lqi) : n.lqi;
-    n.link = !n.available ? "lost" : n.linkLqi !== null && n.linkLqi < weak ? "weak" : "ok";
+    n.link = !n.available ? (n.grace ? "weak" : "lost") : n.linkLqi !== null && n.linkLqi < weak ? "weak" : "ok";
   }
   return byIeee;
 };
 
 // The whole network as the cards show it.
-export const buildNetwork = (devices, hass, config = {}) => {
+export const buildNetwork = (devices, hass, config = {}, now = Date.now()) => {
   const exclude = new Set((Array.isArray(config.exclude) ? config.exclude : []).map((x) => String(x).toLowerCase()));
   const weak = num(config.weak_lqi) ?? DEFAULTS.weak_lqi;
   const nodes = (Array.isArray(devices) ? devices : [])
     .filter((d) => d?.ieee)
-    .map((d) => nodeOf(d, hass, config))
+    .map((d) => nodeOf(d, hass, config, now))
     .filter((n) => n.role === "coordinator" || !(exclude.has(n.ieee.toLowerCase()) || exclude.has(n.name.toLowerCase())));
   const byIeee = linkUp(nodes, weak);
   const coordinator = nodes.find((n) => n.role === "coordinator") || null;
@@ -222,12 +231,13 @@ export const buildNetwork = (devices, hass, config = {}) => {
     byIeee,
     total: list.length,
     online: count((n) => n.available),
-    offline: count((n) => !n.available),
+    offline: count((n) => !n.available && !n.grace),
+    recent: count((n) => n.grace),
     routers: count((n) => n.role === "router"),
     ends: count((n) => n.role === "end"),
     lowBattery: count((n) => n.issue === "battery"),
     weak: count((n) => n.issue === "weak"),
-    attention: count((n) => n.issue),
+    attention: count((n) => n.issue && !n.grace),
     avgLqi: lqis.length ? Math.round(lqis.reduce((a, b) => a + b, 0) / lqis.length) : null,
   };
 };

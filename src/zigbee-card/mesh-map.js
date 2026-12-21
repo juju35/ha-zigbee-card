@@ -60,8 +60,8 @@ export const mapSvg = (net, label) => {
       <g class="rings"><ellipse cx="${cx}" cy="${cy}" rx="${R_IN * sx}" ry="${R_IN}"/><ellipse class="outer" cx="${cx}" cy="${cy}" rx="${R_OUT * sx}" ry="${R_OUT}"/></g>
       <g class="trunk">${routers.map((n) => line(n, `flow ${n.level}`)).join("")}</g>
       <g class="twigs">${ends.map((n) => line(n, n.link)).join("")}</g>
-      <g class="leaves">${ends.map((n) => node(n, (p) => `<circle class="leaf ${n.level}${n.level === "ok" ? "" : " blink"}" cx="${p.x}" cy="${p.y}" r="${n.level === "alert" ? 5 : 4.5}"/>`)).join("")}</g>
-      <g class="hubs">${routers.map((n) => node(n, (p) => `<circle class="hub ${n.level}${n.level === "ok" ? "" : " blink"}" cx="${p.x}" cy="${p.y}" r="8"/>`)).join("")}</g>
+      <g class="leaves">${ends.map((n) => node(n, (p) => `<circle class="leaf ${n.level}${n.level === "ok" || n.grace ? "" : " blink"}" cx="${p.x}" cy="${p.y}" r="${n.level === "alert" ? 5 : 4.5}"/>`)).join("")}</g>
+      <g class="hubs">${routers.map((n) => node(n, (p) => `<circle class="hub ${n.level}${n.level === "ok" || n.grace ? "" : " blink"}" cx="${p.x}" cy="${p.y}" r="8"/>`)).join("")}</g>
       ${
         co
           ? `<g class="node core-node" role="button" tabindex="0" data-device="${esc(co.ieee)}" aria-label="${esc(co.name)}">
