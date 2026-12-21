@@ -14,7 +14,7 @@ export const FILTERS = ["all", "routers", "end_devices", "attention"];
 // Columns of device tiles (the columns option): 2 by default, up to 6 on a wide card.
 export const DEFAULT_COLUMNS = 2;
 export const MAX_COLUMNS = 6;
-export const FILTER_OF = { all: () => true, routers: (n) => n.role === "router", end_devices: (n) => n.role === "end", attention: (n) => !!n.issue };
+export const FILTER_OF = { all: () => true, routers: (n) => n.role === "router", end_devices: (n) => n.role === "end", attention: (n) => !!n.issue && !n.grace };
 
 
 // The status pill's place, decided by measurement after each render and each new width (the same rule on every
@@ -234,7 +234,7 @@ export class ZigbeeCard extends HTMLElement {
   _net() {
     const e = this._entry();
     if (!e?.data) return null;
-    return buildNetwork(e.z ? z2mDevices(e.z, this._hass, e.reg) : e.data, this._hass, this._config);
+    return buildNetwork(e.z ? z2mDevices(e.z, this._hass, e.reg) : e.data, this._hass, this._config, this._now());
   }
 
   // What the render depends on: language, dark mode, the ZHA data, the minute and the battery and main entities.
@@ -427,6 +427,7 @@ export class ZigbeeCard extends HTMLElement {
     const e = this._entry();
     const chips = [this._chip("ok", this._t("online_of", { n: net.online, total: net.total }))];
     if (net.offline) chips.push(this._chip("alert", this._t("offline_count", { n: net.offline })));
+    if (net.recent) chips.push(this._chip("warn", this._t("recently_offline", { n: net.recent })));
     if (net.lowBattery) chips.push(this._chip("warn", this._t("low_battery_count", { n: net.lowBattery })));
     const filter = this._activeFilter();
     const counts = Object.fromEntries(FILTERS.map((f) => [f, net.devices.filter(FILTER_OF[f]).length]));
@@ -476,6 +477,7 @@ export class ZigbeeCard extends HTMLElement {
       net.attention ? this._chip("warn", this._p("issues", net.attention)) : this._chip("ok", this._t("healthy")),
       this._chip("ok", this._t("healthy_pct", { pct: this._pct(healthy) })),
     ];
+    if (net.recent) chips.push(this._chip("warn", this._t("recently_offline", { n: net.recent })));
     const { channel, pan } = this._channel();
     const aside = [channel !== null ? this._t("channel", { n: channel }) : "", pan ? this._t("pan", { id: pan }) : ""].filter(Boolean).join(" · ");
     const label = this._t("map_label", { routers: this._p("routers", net.routers), ends: this._p("end_devices", net.ends) });
@@ -486,7 +488,7 @@ export class ZigbeeCard extends HTMLElement {
       ["ln", this._t("legend_weak")],
       ["ln lost", this._t("legend_lost")],
     ];
-    const issues = net.devices.filter((n) => n.issue);
+    const issues = net.devices.filter(FILTER_OF.attention);
     const open = this._attnOpen;
     return `${this._statusRow(aside, chips)}
       <div class="map">

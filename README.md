@@ -115,6 +115,7 @@ default_tab: devices
 default_filter: all
 weak_lqi: 80
 low_battery: 20
+offline_grace_hours: 12
 max_devices: 12
 refresh_interval: 60
 show_status: true
@@ -154,6 +155,7 @@ zoom: true
 | `default_filter` | both | `all` | Filter of the Devices tab shown first: `all`, `routers`, `end_devices` or `attention` |
 | `weak_lqi` | both | `80` | A device whose LQI is below this has a weak signal |
 | `low_battery` | both | `20` | A device whose battery is at or below this percentage has a low battery |
+| `offline_grace_hours` | both | `0` | Hours after a device was last seen during which, once offline, it stays amber (« Recently offline ») and is not counted as an issue: useful for devices unplugged for a while. ZHA and Zigbee2MQTT take some hours themselves before they call a battery device offline, so choose a longer delay than theirs. `0` reports it at once; never applied to the coordinator |
 | `max_devices` | both | `12` | Tiles shown before the « Show all » row; `0` shows every device |
 | `columns` | both | `2` | Columns of device tiles in the Devices tab, `1` to `6`; above 2, a narrower card shows fewer so a tile keeps about 150 px (one column below 300 px) |
 | `refresh_interval` | both | `60` | ZHA only: seconds between two reads of the network (10 at least); Zigbee2MQTT updates live |

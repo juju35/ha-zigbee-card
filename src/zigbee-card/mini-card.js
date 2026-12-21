@@ -91,22 +91,26 @@ export class ZigbeeMiniCard extends ZigbeeCard {
   _miniChips(net) {
     const chip = (ic, text, level = "ok", pill = false) => `<span class="r ${level}${pill ? " pill" : ""}">${icon(ic)}<span>${esc(text)}</span></span>`;
     const routers = chip("mdi:router-wireless", this._p("routers", net.routers));
+    const recent = net.recent ? chip("mdi:close-circle", this._t("recently_offline", { n: net.recent }), "warn", true) : "";
     if (!net.attention)
       return [
         chip("mdi:zigbee", this._t("online", { n: net.online })),
         routers,
         net.avgLqi !== null ? chip("mdi:signal", this._t("lqi", { n: net.avgLqi })) : "",
+        recent,
       ].join("");
     return [
       routers,
       net.offline ? chip("mdi:close-circle", this._t("offline_count", { n: net.offline }), "alert", true) : "",
+      recent,
       net.lowBattery ? chip("mdi:battery-low", this._t("low_battery_count", { n: net.lowBattery }), "warn", true) : "",
     ].join("");
   }
 
   _miniBar(net) {
-    const ok = net.total - net.attention;
-    const warn = net.attention - net.offline;
+    const ok = net.total - net.attention - net.recent;
+    const warn = net.attention - net.offline + net.recent;
+    const recent = net.recent ? this._t("recently_offline", { n: net.recent }) : "";
     const segs = [
       ["ok", ok],
       ["warn", warn],
@@ -118,10 +122,11 @@ export class ZigbeeMiniCard extends ZigbeeCard {
     const sub = net.attention
       ? [
           net.offline ? this._t("offline_count", { n: net.offline }) : "",
+          recent,
           net.lowBattery ? this._t("low_battery_count", { n: net.lowBattery }) : "",
           this._p("routers", net.routers),
         ]
-      : [this._t("online", { n: net.online }), this._p("routers", net.routers), net.avgLqi !== null ? this._t("lqi", { n: net.avgLqi }) : ""];
+      : [this._t("online", { n: net.online }), this._p("routers", net.routers), net.avgLqi !== null ? this._t("lqi", { n: net.avgLqi }) : "", recent];
     return `<div class="hbar" role="img" aria-label="${esc(aria)}">${segs.map(([c, v]) => `<span class="${c}" style="flex-grow: ${v}"></span>`).join("")}</div>
       <div class="msub">${esc(sub.filter(Boolean).join(" · "))}</div>`;
   }

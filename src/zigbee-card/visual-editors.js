@@ -67,6 +67,7 @@ export class ZigbeeCardEditor extends HTMLElement {
         schema: [
           { name: "weak_lqi", selector: { number: { min: 1, max: 254, step: 1, mode: "box" } } },
           { name: "low_battery", selector: { number: { min: 1, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } },
+          { name: "offline_grace_hours", selector: { number: { min: 0, max: 8760, step: 0.25, mode: "box", unit_of_measurement: "h" } } },
           { name: "max_devices", selector: { number: { min: 0, max: 500, step: 1, mode: "box" } } },
           { name: "columns", selector: { number: { min: 1, max: MAX_COLUMNS, step: 1, mode: "box" } } },
           ...(sourceOf(this._hass, this._config) === "zigbee2mqtt"
