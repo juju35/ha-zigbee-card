@@ -256,8 +256,19 @@ export class ZigbeeCard extends HTMLElement {
     this._fitPill();
   }
 
-  // The status pill's place, on the banner, the classic header and the classic mini card's row (see placePill).
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
   _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = "";
+    this._fitHeight = this.offsetHeight;
+  }
+
+  // The status pill's place, on the banner, the classic header and the classic mini card's row (see placePill).
+  _measurePill() {
     for (const row of this.shadowRoot?.querySelectorAll?.(".trow, .mhd") || []) {
       const banner = row.closest(".banner");
       placePill(row.matches(".mhd") ? row : banner || row.closest(".header"), row, banner?.querySelector(".strip"));
