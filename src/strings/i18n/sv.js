@@ -89,6 +89,7 @@ export default {
   columns: "Rutkolumner",
   refresh_interval: "Uppdateringsintervall (s)",
   show_status: "Statusetiketter",
+  animations: "Animationer",
   illustration: "Illustration",
   illustration_theme: "Illustrationens tema",
   theme_auto: "Automatiskt (följer temat)",

@@ -89,6 +89,7 @@ export default {
   columns: "Kachelspalten",
   refresh_interval: "Aktualisierungsintervall (s)",
   show_status: "Status-Chips",
+  animations: "Animationen",
   illustration: "Illustration",
   illustration_theme: "Thema der Illustration",
   theme_auto: "Automatisch (folgt dem Design)",

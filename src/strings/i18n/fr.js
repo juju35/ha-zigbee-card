@@ -89,6 +89,7 @@ export default {
   columns: "Colonnes de tuiles",
   refresh_interval: "Intervalle de rafraîchissement (s)",
   show_status: "Pastilles d'état",
+  animations: "Animations",
   illustration: "Illustration",
   illustration_theme: "Thème de l'illustration",
   theme_auto: "Automatique (suit le thème)",

@@ -97,6 +97,7 @@ export default {
   columns: "Stolpci ploščic",
   refresh_interval: "Interval osveževanja (s)",
   show_status: "Oznake stanja",
+  animations: "Animacije",
   illustration: "Ilustracija",
   illustration_theme: "Tema ilustracije",
   theme_auto: "Samodejno (sledi temi)",

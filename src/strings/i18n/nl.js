@@ -89,6 +89,7 @@ export default {
   columns: "Tegelkolommen",
   refresh_interval: "Vernieuwingsinterval (s)",
   show_status: "Statuslabels",
+  animations: "Animaties",
   illustration: "Illustratie",
   illustration_theme: "Thema van de illustratie",
   theme_auto: "Automatisch (volgt het thema)",

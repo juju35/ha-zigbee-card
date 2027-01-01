@@ -93,6 +93,7 @@ export default {
   columns: "Flīžu kolonnas",
   refresh_interval: "Atsvaidzes intervāls (s)",
   show_status: "Statusa birkas",
+  animations: "Animācijas",
   illustration: "Ilustrācija",
   illustration_theme: "Ilustrācijas motīvs",
   theme_auto: "Automātiski (atbilstoši tēmai)",

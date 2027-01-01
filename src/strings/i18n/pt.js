@@ -89,6 +89,7 @@ export default {
   columns: "Colunas de mosaicos",
   refresh_interval: "Intervalo de atualização (s)",
   show_status: "Indicadores de estado",
+  animations: "Animações",
   illustration: "Ilustração",
   illustration_theme: "Tema da ilustração",
   theme_auto: "Automático (segue o tema)",

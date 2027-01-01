@@ -89,6 +89,7 @@ export default {
   columns: "Колони с плочки",
   refresh_interval: "Интервал на опресняване (s)",
   show_status: "Етикети за състояние",
+  animations: "Анимации",
   illustration: "Илюстрация",
   illustration_theme: "Тема на илюстрацията",
   theme_auto: "Автоматично (следва темата)",

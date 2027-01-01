@@ -93,6 +93,7 @@ export default {
   columns: "Колоне плочица",
   refresh_interval: "Интервал освежавања (s)",
   show_status: "Ознаке стања",
+  animations: "Анимације",
   illustration: "Илустрација",
   illustration_theme: "Тема илустрације",
   theme_auto: "Аутоматски (прати тему)",

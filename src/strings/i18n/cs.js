@@ -97,6 +97,7 @@ export default {
   columns: "Sloupce dlaždic",
   refresh_interval: "Interval obnovení (s)",
   show_status: "Štítky stavu",
+  animations: "Animace",
   illustration: "Ilustrace",
   illustration_theme: "Motiv ilustrace",
   theme_auto: "Automaticky (podle motivu)",
