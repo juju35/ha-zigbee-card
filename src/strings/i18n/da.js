@@ -89,6 +89,7 @@ export default {
   columns: "Feltkolonner",
   refresh_interval: "Opdateringsinterval (s)",
   show_status: "Statusmærker",
+  animations: "Animationer",
   illustration: "Illustration",
   illustration_theme: "Illustrationens tema",
   theme_auto: "Automatisk (følger temaet)",

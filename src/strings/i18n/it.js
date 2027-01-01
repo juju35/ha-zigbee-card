@@ -89,6 +89,7 @@ export default {
   columns: "Colonne dei riquadri",
   refresh_interval: "Intervallo di aggiornamento (s)",
   show_status: "Indicatori di stato",
+  animations: "Animazioni",
   illustration: "Illustrazione",
   illustration_theme: "Tema dell'illustrazione",
   theme_auto: "Automatico (segue il tema)",

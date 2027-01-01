@@ -97,6 +97,7 @@ export default {
   columns: "Стовпці плиток",
   refresh_interval: "Інтервал оновлення (s)",
   show_status: "Мітки стану",
+  animations: "Анімації",
   illustration: "Ілюстрація",
   illustration_theme: "Тема ілюстрації",
   theme_auto: "Автоматично (за темою)",

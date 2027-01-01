@@ -164,6 +164,7 @@ zoom: true
 | `refresh_interval` | both | `60` | ZHA only: seconds between two reads of the network (10 at least); Zigbee2MQTT updates live |
 | `show_status` | both | `true` | The status chips under the tabs |
 | `illustration` | both | `true` | The animated banner as header (full and mini card); `false` for a classic header with a round icon |
+| `animations` | both | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | both | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `exclude` | both | None | **YAML only.** A list of devices to leave out, by IEEE address or name |
 | `mini_layout` | mini | `chips` | The mini card's second line: `chips` or `bar` (a health bar with a summary) |

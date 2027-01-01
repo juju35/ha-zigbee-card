@@ -89,6 +89,7 @@ export default {
   columns: "Csempeoszlopok",
   refresh_interval: "Frissítési időköz (s)",
   show_status: "Állapotcímkék",
+  animations: "Animációk",
   illustration: "Illusztráció",
   illustration_theme: "Az illusztráció témája",
   theme_auto: "Automatikus (a témát követi)",

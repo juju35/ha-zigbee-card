@@ -89,6 +89,7 @@ export default {
   columns: "Tile columns",
   refresh_interval: "Refresh interval (s)",
   show_status: "Status chips",
+  animations: "Animations",
   illustration: "Illustration",
   illustration_theme: "Illustration theme",
   theme_auto: "Automatic (follows the theme)",

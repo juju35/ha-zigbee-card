@@ -97,6 +97,7 @@ export default {
   columns: "Kolumny kafelków",
   refresh_interval: "Interwał odświeżania (s)",
   show_status: "Etykiety stanu",
+  animations: "Animacje",
   illustration: "Ilustracja",
   illustration_theme: "Motyw ilustracji",
   theme_auto: "Automatycznie (zgodnie z motywem)",

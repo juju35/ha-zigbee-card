@@ -7,7 +7,7 @@ import { INTEGRATIONS, sourceOf } from "./zigbee2mqtt-data.js";
 import { DEFAULT_COLUMNS, FILTERS, MAX_COLUMNS, TABS } from "./full-card.js";
 
 // Options on by default (left out of the YAML while on), and the defaults left out of the YAML.
-export const ON_BY_DEFAULT = ["show_status", "illustration", "zoom"];
+export const ON_BY_DEFAULT = ["show_status", "illustration", "animations", "zoom"];
 export const VALUE_DEFAULTS = { integration: "auto", base_topic: "zigbee2mqtt", default_tab: "devices", default_filter: "all", illustration_theme: "auto", mini_layout: "chips", columns: DEFAULT_COLUMNS, ...DEFAULTS };
 export const LANGUAGES = [
   ["en", "English"], ["fr", "Français"], ["de", "Deutsch"], ["es", "Español"], ["sr", "Српски"], ["sr-Latn", "Srpski (latinica)"],
@@ -44,7 +44,7 @@ export class ZigbeeCardEditor extends HTMLElement {
       select("illustration_theme", ["auto", "day", "night"], (v) => `theme_${v}`),
     ];
     if (this.constructor.mini) selects.push(select("mini_layout", ["chips", "bar"], (v) => `layout_${v}`));
-    const toggles = ["show_status", "illustration"];
+    const toggles = ["show_status", "illustration", "animations"];
     if (this.constructor.mini) toggles.push("zoom");
     return [
       { name: "title", selector: { text: {} } },

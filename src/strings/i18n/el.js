@@ -89,6 +89,7 @@ export default {
   columns: "Στήλες πλακιδίων",
   refresh_interval: "Διάστημα ανανέωσης (s)",
   show_status: "Ετικέτες κατάστασης",
+  animations: "Κινούμενα σχέδια",
   illustration: "Εικονογράφηση",
   illustration_theme: "Θέμα εικονογράφησης",
   theme_auto: "Αυτόματο (ακολουθεί το θέμα)",

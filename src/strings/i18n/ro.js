@@ -93,6 +93,7 @@ export default {
   columns: "Coloane de dale",
   refresh_interval: "Interval de reîmprospătare (s)",
   show_status: "Etichete de stare",
+  animations: "Animații",
   illustration: "Ilustrație",
   illustration_theme: "Tema ilustrației",
   theme_auto: "Automat (urmează tema)",
