@@ -5,6 +5,10 @@ import { load } from "./load.mjs";
 
 const zb = load([
   "buildNetwork",
+  "historyEntity",
+  "interruptionsOf",
+  "interruptionsSince",
+  "WEEK_MS",
   "layoutMap",
   "barsOf",
   "fetchZha",
@@ -383,7 +387,7 @@ test("every language has every English text, with the same placeholders", () => 
     const table = zb.STRINGS[l];
     // Extra plural forms (zero, two, few, many) only next to an English one / other pair.
     const extra = Object.keys(table).filter((k) => !(k in zb.STRINGS.en));
-    for (const k of extra) assert.match(k, /^(devices|routers|end_devices|issues)_(zero|two|few|many)$/, `${l}.${k}`);
+    for (const k of extra) assert.match(k, /^(devices|routers|end_devices|issues|cuts)_(zero|two|few|many)$/, `${l}.${k}`);
     assert.deepEqual([...Object.keys(table).filter((k) => k in zb.STRINGS.en)].sort(), ref, l);
     for (const k of Object.keys(table)) {
       const en = zb.STRINGS.en[k] ?? zb.STRINGS.en[k.replace(/_(zero|two|few|many)$/, "_other")];
@@ -755,4 +759,67 @@ test("offline_grace_hours: a device offline for less than that is amber and no i
   const bar = (await card(zb.ZigbeeMiniCard, { offline_grace_hours: 4, mini_layout: "bar" }))._render();
   assert.match(bar, /39 healthy, 3 attention/);
   assert.match(bar, /Recently offline: 1/);
+});
+
+test("interruptions: only what Home Assistant held unavailable, a restart and a silent sensor left out (#40)", () => {
+  const at = (min, s, a) => ({ s, lu: (NOW - min * 60000) / 1000, ...(a ? { a } : {}) });
+  const rows = [at(9000, "on"), at(3000, "unavailable"), at(2990, "on"), at(2000, "unavailable", { restored: true }), at(1999, "unavailable", {}), at(1998, "off"), at(500, "unknown"), at(400, "on"), at(60, "unavailable"), at(58, "on"), at(5, "unavailable")];
+  const list = JSON.parse(JSON.stringify(zb.interruptionsOf(rows)));
+  assert.deepEqual(list.map((x) => [(NOW - x.start) / 60000, x.end && (NOW - x.end) / 60000]), [[3000, 2990], [60, 58], [5, null]]);
+  const day = zb.interruptionsSince(list, NOW - 24 * 3600e3, NOW);
+  assert.deepEqual([day.count, day.total / 60000, (NOW - day.back) / 60000], [2, 7, 58]);
+  assert.equal(zb.interruptionsSince(list, NOW - zb.WEEK_MS, NOW).count, 3);
+  // Cut by the start of the period: its part alone counts.
+  assert.equal(zb.interruptionsSince([{ start: NOW - 90 * 60000, end: NOW - 30 * 60000 }], NOW - 60 * 60000, NOW).total / 60000, 30);
+  assert.deepEqual({ ...zb.interruptionsSince([], NOW - 1, NOW) }, { count: 0, total: 0, back: null });
+});
+
+test("the popup reads the history once opened, and never takes its absence for zero (#40)", async () => {
+  const hass = mockHass();
+  const asked = [];
+  let answer = {};
+  const was = hass.callWS;
+  hass.callWS = async (m) => {
+    if (m.type !== "history/history_during_period") return was?.(m);
+    asked.push(m.entity_ids);
+    if (answer instanceof Error) throw answer;
+    return answer;
+  };
+  const el = await card(zb.ZigbeeCard, {}, hass);
+  el._render();
+  const n = byName(el._net_, "Hallway plug");
+  const id = Object.values(hass.entities).find((e) => e.device_id === n.deviceId)?.entity_id ?? "switch.hallway_plug";
+  hass.entities = { ...hass.entities, [id]: { entity_id: id, device_id: n.deviceId, platform: "zha" } };
+  hass.states = { ...hass.states, [id]: hass.states[id] ?? { entity_id: id, state: "on", attributes: {} } };
+  el._update = () => {};
+  const open = async () => {
+    el._openDetail(n.ieee);
+    const before = el._render();
+    await new Promise((r) => setTimeout(r, 0));
+    const html = el._render();
+    el._closeDetail(false);
+    return [before, html];
+  };
+  assert.deepEqual(asked, [], "nothing before the popup opens");
+  const sec = (s) => (NOW - s * 1000) / 1000;
+  answer = { [zb.historyEntity(hass, n.deviceId)]: [{ s: "on", lu: sec(7 * 86400) }, { s: "unavailable", lu: sec(7335) }, { s: "on", lu: sec(7200) }] };
+  const [before, html] = await open();
+  assert.match(before, /Reading|Loading/);
+  assert.equal(asked.length, 1);
+  assert.match(html.split('class="cuts"')[1] ?? "none", /<dt>24 hr<\/dt><dd>1 interruption · 2 min 15 sec<\/dd><dt>7 days<\/dt><dd>1 interruption/);
+  assert.match(html, /<dt>Last back online<\/dt>/);
+  // A history that goes back two days only says it.
+  answer = { [zb.historyEntity(hass, n.deviceId)]: [{ s: "on", lu: sec(2 * 86400) }] };
+  assert.match((await open())[1], /<dt>24 hr<\/dt><dd>None<\/dd><dt>7 days \(since [^)]+\)<\/dt><dd>None/);
+  for (const nothing of [{}, { [id]: [] }, new Error("no recorder")]) {
+    answer = nothing;
+    assert.match((await open())[1], /History unavailable/);
+  }
+  // Zigbee2MQTT without its availability: nothing would tell.
+  asked.length = 0;
+  n.tells = false;
+  el._cuts = null;
+  el._readCuts(n);
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(asked, []);
 });

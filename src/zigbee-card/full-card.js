@@ -2,7 +2,8 @@
 // The full card
 // ---------------------------------------------------------------------------
 import { esc, fmtLang, icon, num, plural, t } from "./helpers.js";
-import { DEFAULTS, MAINS, barsOf, buildNetwork, fetchZha, sourceEntry, zhaEntry } from "./zha-data.js";
+import { WEEK_MS, historyEntity, interruptionsSince, readInterruptions } from "./interruptions.js";
+import { HOUR_MS, DEFAULTS, MAINS, barsOf, buildNetwork, fetchZha, sourceEntry, zhaEntry } from "./zha-data.js";
 import { baseTopic, fetchZ2m, releaseZ2m, sourceOf, z2mDevices } from "./zigbee2mqtt-data.js";
 import { inDialog, morph, navigate, watchOutside } from "./shadow-dom-patching.js";
 import { sceneSvg } from "./illustration.js";
@@ -589,6 +590,7 @@ export class ZigbeeCard extends HTMLElement {
         </div>
         <div>${this._chip(n.level, this._issueText(n))}</div>
         <dl class="facts">${facts.map(([k, v, mono]) => `<dt>${esc(k)}</dt><dd${mono ? ' class="mono"' : ""}>${esc(v)}</dd>`).join("")}</dl>
+        ${n.role === "coordinator" ? "" : this._cutsHtml(n)}
         ${
           nbrs.length
             ? `<button class="fold sec" data-action="nbrs" aria-expanded="${open}">${icon("mdi:chevron-down", `chevron${open ? "" : " closed"}`)}<span>${esc(
@@ -602,10 +604,67 @@ export class ZigbeeCard extends HTMLElement {
     </div>`;
   }
 
+  // The interruptions of the device, read when its popup opens (#40). Without a history that tells, it is said so: never zero.
+  _readCuts(n) {
+    const cuts = { ieee: n.ieee, loading: true, data: null };
+    this._cuts = cuts;
+    const entity = n.tells ? historyEntity(this._hass, n.deviceId) : null;
+    readInterruptions(this._hass, entity, this._now())
+      .catch(() => null)
+      .then((data) => {
+        if (this._cuts !== cuts) return;
+        Object.assign(cuts, { loading: false, data });
+        if (this._detail === n.ieee) this._update(this._sig);
+      });
+  }
+
+  _cutsHtml(n) {
+    const c = this._cuts?.ieee === n.ieee ? this._cuts : null;
+    const head = `<div class="cuts-t">${esc(this._t("interruptions"))}</div>`;
+    if (!c || c.loading) return `<div class="cuts">${head}<div class="cut">${esc(this._t("reading_history"))}</div></div>`;
+    if (!c.data) return `<div class="cuts">${head}<div class="cut">${esc(this._t("no_history"))}</div></div>`;
+    const now = this._now();
+    const unit = (v, u) => new Intl.NumberFormat(fmtLang(this._hass, this._config), { style: "unit", unit: u, unitDisplay: "short" }).format(v);
+    const line = (from, label) => {
+      const s = interruptionsSince(c.data.list, from, now);
+      // A history that goes back less far than asked says from when.
+      const since = c.data.since - from > HOUR_MS ? ` (${this._t("since", { when: this._moment(c.data.since) })})` : "";
+      return `<dt>${esc(label + since)}</dt><dd>${esc(s.count ? `${plural(this._hass, this._config, "cuts", s.count)} · ${this._length(s.total)}` : this._t("no_cut"))}</dd>`;
+    };
+    const { back } = interruptionsSince(c.data.list, now - WEEK_MS, now);
+    return `<div class="cuts">${head}<dl class="facts">${line(now - 24 * HOUR_MS, unit(24, "hour"))}${line(now - WEEK_MS, unit(7, "day"))}${
+      back ? `<dt>${esc(this._t("last_back"))}</dt><dd>${esc(this._moment(back))}</dd>` : ""
+    }</dl></div>`;
+  }
+
+  // "14:32" today, else "30 Dec, 14:32", in Home Assistant's time zone when its profile asks for it.
+  _moment(ms) {
+    const loc = fmtLang(this._hass, this._config);
+    const timeZone = this._hass.locale?.time_zone === "server" ? this._hass.config?.time_zone : undefined;
+    const day = (x) => new Intl.DateTimeFormat(loc, { timeZone, dateStyle: "short" }).format(x);
+    const hourCycle = { 12: "h12", 24: "h23" }[this._hass.locale?.time_format];
+    const time = { timeZone, hour: "2-digit", minute: "2-digit", ...(hourCycle && { hourCycle }) };
+    return new Intl.DateTimeFormat(loc, day(ms) === day(this._now()) ? time : { ...time, day: "numeric", month: "short" }).format(ms);
+  }
+
+  // "45 s", "2 min 15 s", "3 h 20 min", "2 d 4 h": two units at most.
+  _length(ms) {
+    const s = Math.max(1, Math.round(ms / 1000));
+    const parts = [[Math.floor(s / 86400), "day"], [Math.floor(s / 3600) % 24, "hour"], [Math.floor(s / 60) % 60, "minute"], [s % 60, "second"]];
+    const first = parts.findIndex(([v]) => v);
+    return parts
+      .slice(first, first + 2)
+      .filter(([v]) => v)
+      .map(([v, unit]) => new Intl.NumberFormat(fmtLang(this._hass, this._config), { style: "unit", unit, unitDisplay: "short" }).format(v))
+      .join(" ");
+  }
+
   // Opens the device popup; from the keyboard (no click count), the focus goes to its close button.
   _openDetail(ieee, keyboard = false) {
     this._detail = ieee;
     this._nbrsOpen = false;
+    const n = this._net_?.byIeee.get(ieee);
+    if (n && n.role !== "coordinator") this._readCuts(n);
     window.addEventListener("keydown", this._onKey);
     this._update(this._sig);
     if (keyboard) this.shadowRoot.querySelector?.(".modal .close")?.focus({ preventScroll: true });

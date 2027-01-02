@@ -5,6 +5,7 @@ import "./core.js";
 import "./helpers.js";
 import "./zha-data.js";
 import "./zigbee2mqtt-data.js";
+import "./interruptions.js";
 import "./shadow-dom-patching.js";
 import "./illustration.js";
 import "./mesh-map.js";

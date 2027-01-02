@@ -41,7 +41,7 @@ The cards read the network straight from ZHA (the same data as its network visua
 - **Devices** tab: status chips (« 41 / 42 online », « 1 offline », « 1 low battery », and when the network was read), the filters **All**, **Routers**, **End devices** and **Attention** with their counts, and a two-column grid of tiles, one per device: its icon (from its main entity), its name, a state line such as « Router · LQI 230 », « LQI 156 · battery 82% », « Offline · 3 h », « Weak signal · LQI 61 » or « Battery 12% », four signal bars from the LQI and a status dot
 - Healthy tiles stay neutral (grey icon, grey state line); only an issue brings colour: amber for a weak signal or a low battery, red for a device offline
 - **Map** tab: the coordinator in the centre, the routers on an inner ring, the end devices outside next to their parent; the links come from the neighbor tables and are coloured by link quality: green, **amber dashed** when weak, **red dashed** when lost. A legend, the channel and the PAN id, and a folding **Needs attention** list with each device's last contact and parent (folded at first, folded back by a click elsewhere)
-- Click a tile, a node of the map or a row for the device's popup, at the top of the card: model, manufacturer, LQI, RSSI, battery, power source, last seen, the router it is connected through, area, IEEE and network addresses, a folding list of its neighbors and a link to its device page; it closes with its button, a click anywhere else, Escape, or when the card leaves the page
+- Click a tile, a node of the map or a row for the device's popup, at the top of the card: model, manufacturer, LQI, RSSI, battery, power source, last seen, the router it is connected through, area, IEEE and network addresses, its interruptions over 24 hours and 7 days (see [Interruptions](#interruptions)), a folding list of its neighbors and a link to its device page; it closes with its button, a click anywhere else, Escape, or when the card leaves the page
 - Configurable thresholds for a weak signal (LQI) and a low battery (%)
 - Status pill next to the title on every header: « Healthy », « 3 issues », « Loading » or « Unavailable », in the colour of the Zigbee icon
 - Mini card: the same illustrated banner with « 42 devices » and the status pill on its sky (with `illustration: false`, the 40 px Zigbee badge tinted by the network's health and its status pill in one line), then chips (routers, offline, low battery; or online, routers and the average LQI) or a health bar, and a zoom button that unfolds the full card; a click anywhere outside the card folds it back
@@ -286,6 +286,14 @@ With Zigbee2MQTT, the cards listen through Home Assistant's `mqtt/subscribe` to 
 | Healthy | Anything else | Neutral tile, green dot |
 
 The signal bars follow the LQI: four from 180, three from 130, two from `weak_lqi`, one below. The devices that need attention come first, then by name.
+
+### Interruptions
+
+The popup of a device tells how many times it dropped out over the last 24 hours and the last 7 days, for how long in all, and when it last came back. It is read from Home Assistant's history when the popup opens, on one entity of the device.
+
+- Only the times Home Assistant held the device **unavailable** count: ZHA's own check, or Zigbee2MQTT's [availability](https://www.zigbee2mqtt.io/guide/configuration/device-availability.html). A battery sensor that says nothing for a while is no interruption, nor is a restart of Home Assistant. Zigbee2MQTT or its broker going down takes every device with it, and counts for each.
+- **History unavailable** when nothing can tell: no history for the device (the [Recorder](https://www.home-assistant.io/integrations/recorder/) leaves it out), or no availability in Zigbee2MQTT. It is never shown as zero.
+- A history shorter than asked says from when it is.
 
 ### Map
 
