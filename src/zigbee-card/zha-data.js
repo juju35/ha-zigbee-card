@@ -165,6 +165,7 @@ export const nodeOf = (d, hass, config, now = Date.now()) => {
     icon: iconOf(role, main),
     area: d.area_id ? hass?.areas?.[d.area_id]?.name || "" : "",
     deviceId: d.device_reg_id || null,
+    tells: d.tells !== false,
     model: d.model || "",
     manufacturer: d.manufacturer || "",
     power: d.power_source || "",

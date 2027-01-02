@@ -88,6 +88,8 @@ export const z2mDevices = (z, hass, list = null) => {
         device_type: d.type,
         power_source: isCoord ? MAINS : z2mPower(d.power_source),
         available: z.avail.has(name) ? z.avail.get(name) : true,
+        // Without Zigbee2MQTT's availability, nothing ever says that a device is gone.
+        tells: z.avail.has(name),
         lqi: isCoord ? null : (num(st.linkquality) ?? heard.get(ieee) ?? null),
         rssi: null,
         last_seen: z2mSeen(st.last_seen ?? seen.get(ieee)),

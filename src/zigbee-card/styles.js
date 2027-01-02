@@ -212,6 +212,9 @@ export const STYLE = `
            color: var(--secondary-text-color); box-shadow: inset 0 0 0 1px var(--divider-color, rgba(127,127,127,.3)); }
   .close:hover { color: var(--primary-text-color); background: color-mix(in srgb, var(--secondary-text-color) 12%, transparent); }
   .close ha-icon { --mdc-icon-size: 16px; }
+  .cuts { display: grid; gap: 5px; }
+  .cuts-t { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; color: var(--secondary-text-color); }
+  .cut { font-size: 13px; color: var(--secondary-text-color); }
   .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 12px; margin: 0; font-size: 13px; }
   .facts dt { color: var(--secondary-text-color); }
   .facts dd { margin: 0; overflow-wrap: anywhere; }

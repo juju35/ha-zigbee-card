@@ -104,13 +104,21 @@ export const mountCard = async (page, { tag, config, dark = false, hass = {}, cl
       const zha = hass.__zha;
       const z2m = hass.__z2m;
       const subs = new Set();
+      // The registry entries of the ZHA entities, which the history of a device is read from.
+      const entities = zha?.devices ? Object.fromEntries(zha.devices.flatMap((d) => d.entities.map((e) => [e.entity_id, { entity_id: e.entity_id, device_id: d.device_reg_id, platform: "zha" }]))) : hass.entities;
       el.hass = {
         ...hass,
+        entities,
         callService: async (domain, service, data) => {
           if (z2m && service === "publish" && data.topic.endsWith("/bridge/request/networkmap")) for (const cb of subs) cb(z2m.networkmap);
         },
         callWS: async (m) => {
           if (z2m && m.type === "config/device_registry/list") return Object.values(z2m.devices);
+          // The interruptions of the popup: a short one today, a longer one four days ago.
+          if (m.type === "history/history_during_period") {
+            const row = (h, s) => ({ s, lu: Date.now() / 1000 - h * 3600 });
+            return { [m.entity_ids[0]]: [row(168, "off"), row(97, "unavailable"), row(95.9, "off"), row(3.2, "unavailable"), row(3.1625, "off")] };
+          }
           if (!zha || zha.error) throw { code: zha?.error || "unknown_command" };
           return m.type === "zha/devices" ? zha.devices : zha.settings;
         },

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **Interruptions of a device**: its popup tells how many times it dropped out over 24 hours and 7 days, for how long in all and when it last came back, from Home Assistant's history. A silent battery sensor or a restart of Home Assistant is not one, and *History unavailable* is said when nothing can tell (#40).
+
 ## 1.5.0 - 2027-01-01
 
 ### Features
